@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="若初射频阻抗匹配实验室：在浏览器里用史密斯圆图观察负载阻抗、匹配路径、驻波比与回波损耗，并可一键求解 L 型匹配网络。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23081220'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M32 14v36M14 32h36' stroke='%23fbbf24' stroke-width='3'/%3E%3C/svg%3E" />
+  <title>若初射频阻抗匹配实验室 · Ruochu RF</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">Γ</div>
+      <div>
+        <h1>若初射频阻抗匹配实验室</h1>
+        <p>史密斯圆图、L 型匹配与回波损耗扫频</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-match" class="btn btn-primary" type="button">一键 L 型匹配</button>
+      <button id="btn-clear" class="btn" type="button">清空匹配网络</button>
+    </div>
+  </header>
+
+  <div class="metrics" id="metrics-bar">
+    <div class="metric"><span>输入阻抗</span><b id="m-zin">—</b></div>
+    <div class="metric"><span>驻波比 VSWR</span><b id="m-vswr">—</b></div>
+    <div class="metric"><span>回波损耗</span><b id="m-rl">—</b></div>
+    <div class="metric"><span>失配损耗</span><b id="m-ml">—</b></div>
+  </div>
+
+  <main class="layout">
+    <aside class="card stack">
+      <div>
+        <div class="sec-title">典型负载预设</div>
+        <div class="chip-grid" id="preset-btns">
+          <button class="chip" data-preset="matched" type="button">50 Ω 匹配</button>
+          <button class="chip active" data-preset="high" type="button">偏高 100 Ω</button>
+          <button class="chip" data-preset="shortant" type="button">短天线 15−j40</button>
+          <button class="chip" data-preset="inductive" type="button">感性 75+j30</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="sec-title">系统与负载</div>
+        <label class="field"><span>特性阻抗 Z0（Ω）</span><input id="in-z0" type="number" min="1" step="1" value="50" /></label>
+        <label class="field"><span>工作频率（MHz）</span><input id="in-freq" type="number" min="1" step="1" value="433" /></label>
+        <label class="field"><span>负载电阻 R（Ω） <strong id="val-r">100</strong></span><input id="sl-r" type="range" min="1" max="250" step="1" value="100" /></label>
+        <label class="field"><span>负载电抗 X（Ω） <strong id="val-x">0</strong></span><input id="sl-x" type="range" min="-150" max="150" step="1" value="0" /></label>
+      </div>
+
+      <div>
+        <div class="sec-title">手工加入匹配元件</div>
+        <div class="chip-row">
+          <button class="chip" data-add="seriesL" type="button">串联电感</button>
+          <button class="chip" data-add="seriesC" type="button">串联电容</button>
+          <button class="chip" data-add="shuntL" type="button">并联电感</button>
+          <button class="chip" data-add="shuntC" type="button">并联电容</button>
+          <button class="chip" data-add="tline" type="button">传输线 45°</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">当前匹配网络（从负载走向源）</div>
+        <div id="chain" class="chain"><div class="muted">还没有加入元件。</div></div>
+      </div>
+
+      <div>
+        <div class="sec-title">一键匹配候选</div>
+        <div id="solutions" class="solutions"><div class="muted">点右上角“一键 L 型匹配”后会出现候选网络。</div></div>
+      </div>
+    </aside>
+
+    <section class="stack">
+      <div class="plots">
+        <div class="card plot-card">
+          <h3>史密斯圆图</h3>
+          <p>红点是负载，黄点是中间节点，绿点是匹配后的输入阻抗。越靠近圆心，反射越小。</p>
+          <canvas id="smith" width="420" height="420"></canvas>
+        </div>
+        <div class="card plot-card">
+          <h3>回波损耗扫频</h3>
+          <p>黄虚线是当前工作频率。匹配网络按这一频点设计，离开后通常会变差。</p>
+          <canvas id="sweep" width="420" height="420"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

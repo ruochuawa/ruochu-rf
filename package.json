@@ -1,0 +1,10 @@
+{
+  "name": "ruochu-rf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/rf.test.mjs",
+    "preview": "node serve.mjs"
+  }
+}
