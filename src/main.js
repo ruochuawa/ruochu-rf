@@ -7,6 +7,7 @@ import {
   traceNetwork,
 } from './rf.js';
 import { drawSmithChart, drawSweepChart } from './chart.js';
+import { buildLabUrl, mountSuiteSwitcher, parseHandoffParams, showHandoffBanner } from './suite.js';
 
 const state = {
   z0: 50,
@@ -159,6 +160,40 @@ $('btn-clear').addEventListener('click', () => {
   state.solutions = [];
   render();
 });
+
+mountSuiteSwitcher(document.querySelector('.top-actions'), 'ruochu-rf');
+
+$('btn-to-em').addEventListener('click', () => {
+  const freqMhz = Math.round(state.freqHz / 1e6);
+  const url = buildLabUrl('ruochu-em', {
+    from: 'rf',
+    freqMhz,
+    label: `${freqMhz} MHz 负载 ${formatOhm(state.load)}`,
+  });
+  window.location.href = url;
+});
+
+const inbound = parseHandoffParams();
+if (inbound.from === 'em') {
+  const freqMhz = Number(inbound.freqMhz);
+  const r = Number(inbound.r);
+  const x = Number(inbound.x);
+  if (Number.isFinite(freqMhz) && freqMhz >= 1) {
+    state.freqHz = freqMhz * 1e6;
+  }
+  if (Number.isFinite(r) && Number.isFinite(x)) {
+    const cr = Math.max(1, Math.min(250, r));
+    const cx = Math.max(-150, Math.min(150, x));
+    setLoad(cr, cx);
+    document.querySelectorAll('#preset-btns .chip').forEach((el) => el.classList.remove('active'));
+    state.elements = [];
+    state.solutions = solveLMatch(state.load, state.z0, state.freqHz);
+  }
+  const fText = `${Math.round(state.freqHz / 1e6)} MHz`;
+  showHandoffBanner(
+    `已从 电磁波与天线实验室 导入：${inbound.label || '天线场景'} · ${fText}，负载 ${formatOhm(state.load)}（已自动求解 L 型匹配方案）`,
+  );
+}
 
 window.addEventListener('resize', render);
 render();
